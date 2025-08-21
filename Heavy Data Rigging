@@ -1,0 +1,48 @@
+import re
+import requests
+import pandas as pd
+
+# Example placeholder: you’d replace this with a real API or scraping function
+def fetch_adjusters_from_api(state_code):
+    """
+    Mock function: Replace with actual API calls or scraping.
+    Returns a list of dicts with keys: name, email, phone, state.
+    """
+    return [
+        {"name": "John Doe Adjusters", "email": "john@doeadjusters.com", "phone": "555-123-4567", "state": state_code},
+        {"name": "ABC Claims", "email": "info@abcclaims.com", "phone": "555-999-1111", "state": state_code},
+        {"name": "Smith PA Services", "email": "smithpa@gmail.com", "phone": None, "state": state_code},
+    ]
+
+
+def is_non_generic_email(email):
+    """Filter out generic catch-all emails."""
+    generic_patterns = ["info@", "support@", "contact@", "admin@", "sales@", "office@"]
+    return not any(pattern in email.lower() for pattern in generic_patterns)
+
+
+def main():
+    # CST & EST states (abbreviated list for demo)
+    est_cst_states = [
+        "NY", "NJ", "FL", "GA", "NC", "SC", "OH", "MI", "IL", "TX", "WI", "MN"
+    ]
+
+    all_adjusters = []
+
+    for state in est_cst_states:
+        data = fetch_adjusters_from_api(state)
+        for entry in data:
+            email = entry.get("email")
+            phone = entry.get("phone")
+
+            if email and phone and is_non_generic_email(email):
+                all_adjusters.append(entry)
+
+    # Save results
+    df = pd.DataFrame(all_adjusters)
+    df.to_csv("public_adjusters_filtered.csv", index=False)
+    print("Saved", len(df), "adjusters to public_adjusters_filtered.csv")
+
+
+if __name__ == "__main__":
+    main()
